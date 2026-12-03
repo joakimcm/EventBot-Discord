@@ -29,7 +29,7 @@ on:
   workflow_dispatch:
     inputs:
       tving:
-        description: 'Post selv om det allerede er postet i dag'
+        description: 'Post selv om det allerede er postet denne uka'
         type: boolean
         default: false
 
@@ -83,18 +83,27 @@ jobs:
         with:
           ref: main
 
-      - name: Er dagen allerede postet?
+      - name: Er uka allerede postet?
         id: markor
         if: steps.vakt.outputs.kjor == 'true'
         run: |
+          # Vi sammenligner ISO-uke, ikke dato. Posten er ukentlig, og GitHub kan
+          # levere en onsdagsluke dagen etter: 03.12.2026 kom to av onsdagens
+          # luker torsdag ettermiddag. Markøren sa 02.12, «i dag» var 03.12,
+          # og uka ble postet på nytt.
           i_dag=$(TZ=Europe/Oslo date +%F)
+          denne_uka=$(TZ=Europe/Oslo date +%G-W%V)
           sist=$(tr -d '[:space:]' < "$MARKOR" 2>/dev/null || true)
-          echo "I dag i Oslo: $i_dag. Markøren sier: ${sist:-tom}."
+          # Testen på tom $sist må stå: GNU date leser `-d ""` som i dag, og en
+          # tom markør ville da sett ut som «allerede postet denne uka».
+          sist_uke=""
+          if [ -n "$sist" ]; then sist_uke=$(date -d "$sist" +%G-W%V 2>/dev/null || true); fi
+          echo "I dag i Oslo: $i_dag ($denne_uka). Markøren sier: ${sist:-tom}${sist_uke:+ ($sist_uke)}."
           if [ "${{ inputs.tving }}" = "true" ]; then
             echo "Tvunget kjøring — poster uansett hva markøren sier."
             echo "kjor=true" >> "$GITHUB_OUTPUT"
-          elif [ "$sist" = "$i_dag" ]; then
-            echo "Allerede postet i dag. Hopper over."
+          elif [ -n "$sist_uke" ] && [ "$sist_uke" = "$denne_uka" ]; then
+            echo "Allerede postet denne uka. Hopper over."
             echo "kjor=false" >> "$GITHUB_OUTPUT"
           else
             echo "kjor=true" >> "$GITHUB_OUTPUT"

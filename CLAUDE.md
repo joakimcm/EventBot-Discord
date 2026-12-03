@@ -155,10 +155,13 @@ komma-operator og gir 13. Da forkastes alt om sommeren, og alt slipper gjennom
 om vinteren.
 
 **`.github/sist-postet.txt` er det som gjør to utløsere trygt.** Den holder
-datoen for siste post i Oslo-tid, og kjøringer som ser dagens dato der, hopper
-av før `setup-java`. Uten den ville en forsinket cron-kjøring postet oppå
-launchd-posten. `workflow_dispatch` har en `tving`-input for å overstyre
-markøren når du bevisst vil poste to ganger samme dag. Checkout bruker
+datoen for siste post i Oslo-tid. Kjøringer som ser at datoen ligger i samme
+ISO-uke som i dag, hopper av før `setup-java`. Uten den ville en forsinket
+cron-kjøring postet oppå launchd-posten. Sammenligningen er på uke og ikke på
+dato, fordi forsinkelsen kan krysse midnatt: 03.12.2026 kom to av onsdagens
+luker torsdag ettermiddag, markøren sa 02.12, og uka ble postet en gang til.
+`workflow_dispatch` har en `tving`-input for å overstyre markøren når du
+bevisst vil poste to ganger samme uke. Checkout bruker
 `ref: main` og ikke `github.sha` nettopp her: en kjøring som har ligget i kø
 ville ellers lest en markør som er timer gammel.
 

@@ -85,7 +85,8 @@ i to timer (12 og 13 UTC) og lar bare den som faktisk er 14:00 i Oslo slippe
 gjennom — det holder tidspunktet riktig gjennom sommer- og vintertid.
 
 Fila `.github/sist-postet.txt` holder datoen for siste post, og hindrer at de
-to utløserne poster hver sin gang samme dag. Boten oppdaterer den selv.
+to utløserne poster hver sin gang samme uke, også når GitHub leverer en
+cron-kjøring dagen etter. Boten oppdaterer den selv.
 
 `POST_DAYS` og `POST_TIME` brukes **ikke** av Actions — de gjelder bare hvis du
 kjører boten som en kontinuerlig prosess med `mvn exec:java` uten flagg.
